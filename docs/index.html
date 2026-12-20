@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bliss — Music player for Android</title>
+  <meta name="description" content="Play your DrivePlayer library on Android with synced lyrics, offline listening and colors drawn from each album cover. Download Bliss from GitHub.">
+  <meta property="og:title" content="Bliss — Your music, in full color.">
+  <meta property="og:description" content="A music player for Android with synced lyrics, offline listening and album colors.">
+  <meta property="og:image" content="https://x9code.github.io/Bliss/home.png">
+  <meta property="og:url" content="https://x9code.github.io/Bliss/">
+  <meta name="theme-color" content="#110f17">
+  <link rel="canonical" href="https://x9code.github.io/Bliss/">
+  <link rel="icon" href="disc.svg">
+  <link rel="preload" as="font" href="sourceserif4.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=1.4.2">
+  <script src="site.js?v=1.4.2" defer></script>
+</head>
+<body id="home">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6M5 12a7 7 0 0 1 7-7"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 5h18M3 10h10M3 15h7M16 14v7l6-3.5Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3 12A6 6 0 0 1 12 4a6 6 0 0 1 9 8Z"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 18h3V9H3zm7 0h3V4h-3zm7 0h3V7h-3z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M12 6a8 8 0 1 1 0 16 8 8 0 0 1 0-16M9 2h6M12 10v4l3 2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-7 7M10 21H3v-7m0 7 7-7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M8 21v-3.4c-3.4 1-4-1.6-4-1.6-.6-1.3-1.5-1.6-1.5-1.6M16 21v-3.7c0-1-.3-1.6-.8-2.1 3.2-.4 6.5-1.5 6.5-7a5.5 5.5 0 0 0-1.5-3.8c.2-1 .1-2-.4-3-1.7-.3-3.7 1.1-4.4 1.6a15 15 0 0 0-6.8 0C7 2 5.7 1.3 4.2 1.4c-.5 1-.6 2-.4 3a5.5 5.5 0 0 0-1.5 3.8c0 5.5 3.3 6.6 6.5 7-.5.5-.8 1.1-.8 2.1"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a href="#home" class="brand"><img width="42" height="42" src="disc.svg" alt="">Bliss</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#personalize">Settings</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="tools">
+        <button class="theme" hidden type="button" aria-label="Use dark theme"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <a href="https://github.com/x9code/Bliss" class="github"><svg class="icon github-icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg class="icon up" aria-hidden="true"><use href="#i-up"/></svg></a>
+        <button class="toggle" type="button" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon menu" aria-hidden="true"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="landscape"></div>
+      <div class="wrap intro">
+        <div class="copy">
+          <p class="eyebrow">Music player for Android</p>
+          <h1 id="headline">Your music,<br><em>in full color.</em></h1>
+          <p class="summary">Play your DrivePlayer library, follow every lyric and take your favorite songs offline. Bliss picks up the colors of each album as you listen.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/x9code/Bliss/releases/latest/download/Bliss.apk"><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg> Download APK</a>
+            <a class="more" href="#screenshots">See screenshots <svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg></a>
+          </div>
+          <p class="small">Android 8.0+ <span>·</span> Free &amp; open source <span>·</span> v1.4.2</p>
+        </div>
+        <div class="hero-art">
+          <div class="phone">
+            <img fetchpriority="high" width="1080" height="2280" src="player.png" alt="Bliss player showing the cover of All at Once by Hans Zimmer">
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="numbers">
+      <dl class="wrap">
+        <div><dt><svg class="icon grid" aria-hidden="true"><use href="#i-grid"/></svg>Speed dial slots</dt><dd>36</dd></div>
+        <div><dt><svg class="icon wave" aria-hidden="true"><use href="#i-wave"/></svg>Lyric adjustments</dt><dd>100 ms</dd></div>
+        <div><dt><svg class="icon bars" aria-hidden="true"><use href="#i-bars"/></svg>On supported displays</dt><dd>120 Hz</dd></div>
+        <div><dt><svg class="icon album" aria-hidden="true"><use href="#i-album"/></svg>Presets + Dynamic</dt><dd>3 + 1</dd></div>
+      </dl>
+    </div>
+    <section class="wrap section" id="features" aria-labelledby="feature-title">
+      <p class="eyebrow">Features</p>
+      <h2 id="feature-title">From the first tap to <em>the last track.</em></h2>
+      <div class="features">
+        <article><svg class="icon grid" aria-hidden="true"><use href="#i-grid"/></svg><h3>Pick a cover</h3><p>Swipe through four pages of Speed dial. Your recent plays come first, and each page holds up to nine songs.</p></article>
+        <article><svg class="icon wave" aria-hidden="true"><use href="#i-wave"/></svg><h3>Find the line</h3><p>Tap the artwork to follow synced lyrics. Tap a timed line to hear it again, or adjust the timing in 100 ms steps.</p></article>
+        <article><svg class="icon album" aria-hidden="true"><use href="#i-album"/></svg><h3>Follow the artwork</h3><p>Turn on Dynamic theme to pull the accent color from each cover. The color changes with the song.</p></article>
+        <article><svg class="icon queue" aria-hidden="true"><use href="#i-queue"/></svg><h3>Line up the next track</h3><p>Long-press a cover to play it next or add it to the queue. Jump to any song from Up next.</p></article>
+        <article><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg><h3>Take it offline</h3><p>Save a track from its menu before you head out. Find it in Library → Downloads when the signal drops.</p></article>
+        <article><svg class="icon timer" aria-hidden="true"><use href="#i-timer"/></svg><h3>Drift off to music</h3><p>Tap the moon in the player to set a sleep timer. Bliss pauses playback when the timer ends.</p></article>
+      </div>
+    </section>
+    <section class="tour" id="personalize" aria-labelledby="tour-title">
+      <div class="wrap section tour-layout">
+        <div class="tour-copy">
+          <p class="eyebrow">Settings tour</p>
+          <h2 id="tour-title">Bliss, <em>your way.</em></h2>
+          <p class="tour-intro">Start with the gear on Home. Choose a look, change how a song opens and connect your profile.</p>
+          <div class="tour-steps">
+            <details name="tour" open>
+              <summary><span aria-hidden="true">01</span>Choose your colors</summary>
+              <p>Tap the gear on Home. Pick Rose, Ocean or Mint, or turn on Dynamic theme to use album colors.</p>
+              <a class="tour-phone" href="settings.png" aria-label="Enlarge settings screenshot"><img loading="lazy" width="1080" height="2280" src="settings.png" alt="Profile, color themes, refresh rate and playback switches"></a>
+            </details>
+            <details name="tour">
+              <summary><span aria-hidden="true">02</span>Watch the accent change</summary>
+              <p>Look at the page indicator and the active tab as you switch albums. If a cover is missing, Bliss uses your saved color.</p>
+              <a class="tour-phone" href="screens/theme.png" aria-label="Enlarge theme screenshot"><img loading="lazy" width="1080" height="2280" src="screens/theme.png" alt="Home screen with its colors matched to the current cover"></a>
+            </details>
+            <details name="tour">
+              <summary><span aria-hidden="true">03</span>Go straight to the player</summary>
+              <p>Enable Open full player to see the cover and controls as soon as you pick a song. Otherwise, swipe up from the mini-player.</p>
+              <a class="tour-phone" href="player.png" aria-label="Enlarge player screenshot"><img loading="lazy" width="1080" height="2280" src="player.png" alt="Full-screen artwork, a lyric preview and playback controls"></a>
+            </details>
+            <details name="tour">
+              <summary><span aria-hidden="true">04</span>Keep your favorites</summary>
+              <p>Open Settings → Profile to sign in to DrivePlayer and sync favorites, playlists and recent plays. Guest collections stay on this device.</p>
+              <a class="tour-phone" href="screens/library.png" aria-label="Enlarge library screenshot"><img loading="lazy" width="1080" height="2280" src="screens/library.png" alt="Shortcuts to favorites, downloads, folders, artists and playlists"></a>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="gallery section" id="screenshots">
+      <div class="wrap">
+        <div class="gallery-head">
+          <div>
+            <p class="eyebrow">Screenshots</p>
+            <h2>Inside Bliss.</h2>
+            <p class="gallery-note">Six screens from Bliss · Select one to enlarge</p>
+          </div>
+          <div class="arrows">
+            <button type="button" aria-controls="strip" aria-label="Previous screenshots"><svg class="icon prev" aria-hidden="true"><use href="#i-prev"/></svg></button>
+            <button type="button" aria-controls="strip" aria-label="Next screenshots"><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div class="strip" id="strip" tabindex="0" role="region" aria-label="App screenshots">
+          <a class="shot" href="home.png"><img loading="lazy" width="1080" height="2280" src="home.png" alt="Nine songs on the Bliss home screen, with the mini-player underneath"><span>Speed dial <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="player.png"><img loading="lazy" width="1080" height="2280" src="player.png" alt="Full-screen artwork, a lyric preview and playback controls"><span>Now playing <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="screens/queue.png"><img loading="lazy" width="1080" height="2280" src="screens/queue.png" alt="Playback queue with the current song highlighted"><span>Up next <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="screens/library.png"><img loading="lazy" width="1080" height="2280" src="screens/library.png" alt="Shortcuts to favorites, downloads, folders, artists and playlists"><span>Library <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="settings.png"><img loading="lazy" width="1080" height="2280" src="settings.png" alt="Profile, color themes, refresh rate and playback switches"><span>Settings <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+          <a class="shot" href="screens/theme.png"><img loading="lazy" width="1080" height="2280" src="screens/theme.png" alt="Home screen with its colors matched to the current cover"><span>Dynamic theme <svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section faq" id="faq">
+      <div><p class="eyebrow">FAQ</p><h2>Before you begin.</h2></div>
+      <div>
+        <details><summary>How do I install Bliss?</summary><p>On Android 8.0 or later, <a href="https://github.com/x9code/Bliss/releases/latest/download/Bliss.apk">download Bliss.apk</a> and open it. If Android prompts you, allow installation from the app you used to open the file. You can turn that permission off afterward.</p></details>
+        <details><summary>Where does the music come from?</summary><p>Bliss connects to the hosted DrivePlayer catalog. You can listen as a guest. You don’t need a Google Drive login, and the APK contains no songs.</p></details>
+        <details><summary>What can I play offline?</summary><p>Connect once to load the catalog. Songs you finish downloading are available offline. Downloads are shared across profiles on this device and removed when you uninstall Bliss.</p></details>
+        <details><summary>Why are some lyrics missing?</summary><p>Timing depends on the track. Bliss checks LyricsPlus and LRCLIB for a match using song metadata. Some songs only have plain text. You can turn off lookups in Settings → Synced lyrics.</p></details>
+        <details><summary>How do updates work?</summary><p>Open the <a href="https://github.com/x9code/Bliss/releases/latest">latest release</a> and install the new APK over the existing app. If Android reports a signature conflict, keep your current installation until you have checked its source. Uninstalling erases local data.</p></details>
+      </div>
+    </section>
+    <section class="end">
+      <img src="disc.svg" width="55" height="55" alt="">
+      <h2>Ready to <em>listen?</em></h2>
+      <a class="button" href="https://github.com/x9code/Bliss/releases/latest/download/Bliss.apk"><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg> Download APK</a>
+      <a class="release" href="https://github.com/x9code/Bliss/releases/latest">Release notes &amp; checksum <svg class="icon up" aria-hidden="true"><use href="#i-up"/></svg></a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="#home" class="brand"><img width="42" height="42" src="disc.svg" alt="">Bliss</a>
+    <a href="https://github.com/x9code/Bliss">GitHub</a>
+    <a href="https://github.com/x9code/Bliss/blob/main/docs/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/x9code/Bliss/issues">Feedback</a>
+  </footer>
+  <dialog aria-label="Screenshot viewer">
+    <button type="button" class="dismiss" aria-label="Close viewer"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <img alt="">
+    <div>
+      <button type="button" aria-label="Previous screenshot"><svg class="icon prev" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Next screenshot"><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>

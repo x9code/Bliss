@@ -37,7 +37,8 @@ fun Dialogs() {
     m.options?.let { song ->
         ModalBottomSheet(onDismissRequest = { m.options = null }, containerColor = Card,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            val scroll = rememberScrollState()
+            Column(Modifier.topFade(scroll).verticalScroll(scroll).padding(bottom = 16.dp)) {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Art(song, Modifier.size(64.dp))
                     Column(Modifier.padding(start = 14.dp)) {
@@ -74,7 +75,8 @@ fun Dialogs() {
         val song = m.addToList!!
         ModalBottomSheet(onDismissRequest = { m.addToList = null }, containerColor = Card) {
             Label("Add to playlist", 24, modifier = Modifier.padding(horizontal = 19.dp), bold = true)
-            LazyColumn(Modifier.padding(vertical = 16.dp)) {
+            val scroll = rememberLazyListState()
+            LazyColumn(Modifier.padding(vertical = 16.dp).topFade(scroll), state = scroll) {
                 item { Option(Glyph.Add, "New playlist") { m.newList = true } }
                 items(lib.lists) { list ->
                     val exists = song.id in list.ids
@@ -127,9 +129,10 @@ fun Profile() {
     var register by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val scroll = rememberScrollState()
     Dialog(onDismissRequest = { if (!busy) m.profile = false }) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card)
-            .verticalScroll(rememberScrollState()).padding(22.dp)) {
+            .topFade(scroll).verticalScroll(scroll).padding(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(lib.user.ifEmpty { if (register) "Create account" else "Sign in" }, 25, modifier = Modifier.weight(1f), bold = true)
                 Action(Glyph.Close, "Close") { if (!busy) m.profile = false }

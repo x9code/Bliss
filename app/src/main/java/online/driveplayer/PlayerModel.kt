@@ -34,6 +34,8 @@ class PlayerModel(application: Application) : AndroidViewModel(application), Pla
     var repeat by mutableIntStateOf(0)
     var theme by mutableStateOf(PlayerTheme.entries.find { it.name == app.prefs.getString("theme", null) } ?: PlayerTheme.Rose)
         private set
+    var dynamicTheme by mutableStateOf(app.prefs.getBoolean("dynamicTheme", false))
+        private set
     var refreshHz by mutableIntStateOf(app.prefs.getInt("refreshHz", 0))
         private set
     var openPlayer by mutableStateOf(app.prefs.getBoolean("openPlayer", false))
@@ -122,7 +124,16 @@ class PlayerModel(application: Application) : AndroidViewModel(application), Pla
 
     fun chooseTheme(value: PlayerTheme) {
         theme = value
-        app.prefs.edit { putString("theme", value.name) }
+        dynamicTheme = false
+        app.prefs.edit {
+            putString("theme", value.name)
+            putBoolean("dynamicTheme", false)
+        }
+    }
+
+    fun changeDynamicTheme(enabled: Boolean) {
+        dynamicTheme = enabled
+        app.prefs.edit { putBoolean("dynamicTheme", enabled) }
     }
 
     fun chooseRate(hz: Int) {

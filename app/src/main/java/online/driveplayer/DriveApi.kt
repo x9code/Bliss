@@ -105,7 +105,7 @@ class DriveApi(private val app: DriveApp) {
             val response = http.get("https://lrclib.net/api/search") {
                 parameter("track_name", song.title)
                 parameter("artist_name", song.artist)
-                userAgent("Bliss Android/1.3 (https://www.driveplayer.online/)")
+                userAgent("Bliss Android/1.4.2 (https://www.driveplayer.online/)")
             }
             if (!response.status.isSuccess()) throw IOException()
             response.bodyAsText()

@@ -74,15 +74,20 @@ internal fun SettingsPage(display: DisplayRates) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     var stats by rememberSaveable { mutableStateOf(false) }
     val rate = m.refreshHz.takeIf { it in display.options } ?: 0
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(m.theme.header, Ink), endY =
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, Ink), endY =
         with(androidx.compose.ui.platform.LocalDensity.current) { 300.dp.toPx() })).statusBarsPadding()) {
         Header("Settings", back = true)
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottomSpace()).padding(horizontal = 18.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.topFade(scroll).verticalScroll(scroll).padding(bottomSpace()).padding(horizontal = 18.dp)) {
+            Setting(Glyph.AccountCircle, "Profile", m.lib.user.ifBlank { "Sign in or create an account" },
+                Modifier.clip(RoundedCornerShape(21.dp)).background(Card).clickable { m.profile = true }) {
+                Icon(Glyph.ChevronRight, null, tint = Muted)
+            }
             Group("Display") {
                 Label("Theme", 16, modifier = Modifier.padding(start = 16.dp, top = 16.dp), bold = true)
                 Row(Modifier.fillMaxWidth().selectableGroup().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PlayerTheme.entries.forEach { theme ->
-                        val selected = m.theme == theme
+                        val selected = !m.dynamicTheme && m.theme == theme
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(theme.header)
                             .then(if (selected) Modifier.border(1.5.dp, theme.accent, RoundedCornerShape(15.dp)) else Modifier)
                             .selectable(selected, role = Role.RadioButton) { m.chooseTheme(theme) }
@@ -94,6 +99,9 @@ internal fun SettingsPage(display: DisplayRates) {
                         }
                     }
                 }
+                Toggle(Glyph.Palette, "Dynamic theme", "Match colors to the current album cover",
+                    m.dynamicTheme, m::changeDynamicTheme)
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Glass)
                 Setting(Glyph.Speed, "Refresh rate", rateLabel(rate), Modifier.clickable { choosing = true }) {
                     Icon(Glyph.ChevronRight, null, tint = Muted)
                 }

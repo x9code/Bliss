@@ -34,7 +34,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.ui.graphics.layer.drawLayer
+import kotlin.math.pow
 
 val Ink = Color(0xFF0D0D10)
 val Card = Color(0xFF202024)
@@ -60,7 +61,9 @@ class MainActivity : ComponentActivity() {
             val model: PlayerModel = viewModel()
             val controller = rememberNavController()
             val display = rememberDisplayRates(window, model.refreshHz)
-            MaterialTheme(colorScheme = darkColorScheme(primary = model.theme.accent, onPrimary = Ink, surface = Card,
+            val palette = rememberPlayerColors(model)
+            MaterialTheme(colorScheme = darkColorScheme(primary = palette.accent, primaryContainer = palette.header,
+                onPrimary = Ink, surface = Card,
                 background = Ink, onBackground = White, onSurface = White, surfaceContainerHigh = Card)) {
                 CompositionLocalProvider(LocalModel provides model, LocalNav provides controller,
                     LocalContentColor provides White) { Bliss(model, controller, display) }
@@ -81,7 +84,13 @@ private fun Bliss(m: PlayerModel, n: NavHostController, display: State<DisplayRa
         val route = state?.destination?.route
         val hasMusic = m.lib.catalog.tracks.isNotEmpty()
         if (hasMusic) {
-            NavHost(n, "Home", Modifier.fillMaxSize(), enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+            // Record the page only, so neither floating surface samples itself.
+            val page = rememberGraphicsLayer()
+            val content = if (supportsBarBlur) Modifier.drawWithContent {
+                page.record { this@drawWithContent.drawContent() }
+                drawLayer(page)
+            } else Modifier
+            NavHost(n, "Home", Modifier.fillMaxSize().then(content), enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
                 composable("Home") { Home() }
                 composable("Settings") { SettingsPage(display.value) }
                 composable("Search") { Search() }
@@ -90,14 +99,21 @@ private fun Bliss(m: PlayerModel, n: NavHostController, display: State<DisplayRa
                     Browse(entry.arguments!!.getString("type")!!, entry.arguments!!.getString("key")!!)
                 }
             }
-            Column(Modifier.align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(.96f), Ink)))
-                .navigationBarsPadding().padding(horizontal = 15.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                m.song?.let { song ->
-                    CompositionLocalProvider(LocalMotion provides motion) { MiniPlayer(song) }
+            val tabsVisible = route != "Settings" && !WindowInsets.isImeVisible
+            if (m.song != null || tabsVisible) {
+                Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 500.dp).fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = 15.dp)))
+                    .padding(horizontal = 19.dp).padding(bottom = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    m.song?.let { song ->
+                        FrostedBar(page) {
+                            CompositionLocalProvider(LocalMotion provides motion) { MiniPlayer(song) }
+                        }
+                    }
+                    if (tabsVisible) FrostedBar(page) {
+                        Dock(if (route?.startsWith("browse/") == true) "Library" else route ?: "Home", n)
+                    }
                 }
-                if (route != "Settings" && !WindowInsets.isImeVisible) Dock(if (route?.startsWith("browse/") == true) "Library" else route ?: "Home", n)
             }
         } else Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Image(painterResource(R.drawable.disc), null, Modifier.size(74.dp))
@@ -115,11 +131,26 @@ private fun Bliss(m: PlayerModel, n: NavHostController, display: State<DisplayRa
             }
         }
         m.song?.let { PlayerTransition(m, it, motion) }
+        StatusBarFade(motion)
         if (m.offsetDialog) LyricOffsetDialog(m)
         BackHandler(m.expanded) { if (m.panel != 0) m.panel = 0 else m.expanded = false }
         Dialogs()
         SnackbarHost(notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 88.dp))
     }
+}
+
+@Composable
+private fun StatusBarFade(motion: PlayerMotion) {
+    // Keep the fade anchored to the status bar while the sheet moves.
+    val height = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 48.dp
+    val fade = remember {
+        Brush.verticalGradient(List(8) { i ->
+            Color.Black.copy(alpha = (1f - i / 7f).pow(1.5f))
+        })
+    }
+    Spacer(Modifier.fillMaxWidth().height(height).drawBehind {
+        drawRect(fade, alpha = .48f + .36f * motion.fraction)
+    })
 }
 
 @Composable
@@ -161,29 +192,6 @@ fun Art(song: Song?, mod: Modifier, radius: Int = 10, circle: Boolean = false, i
         .background(Brush.linearGradient(listOf(tint, Card))), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.fillMaxSize(.39f), White.copy(.55f))
         if (song != null) AsyncImage(song.cover, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-    }
-}
-
-@Composable
-private fun Dock(route: String, n: NavHostController) {
-    Row(Modifier.padding(top = 8.dp).widthIn(max = 430.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val tabs = listOf("Home" to Glyph.Home, "Library" to Glyph.LibraryMusic, "Search" to Glyph.Search)
-        Row(Modifier.weight(1f).border(.75.dp, Glass, CircleShape).background(Card, CircleShape).padding(5.dp)) {
-            tabs.forEach { (title, icon) ->
-                val active = route == title
-                Column(Modifier.weight(1f).clip(CircleShape).background(if (active) Glass else Color.Transparent)
-                    .clickable {
-                        n.navigate(title) {
-                            popUpTo(n.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }.padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(icon, null, Modifier.size(24.dp), if (active) Accent else White)
-                    Label(title, 11, if (active) Accent else White)
-                }
-            }
-        }
     }
 }
 

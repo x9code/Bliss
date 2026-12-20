@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+<defs>
+  <radialGradient id="halo"><stop stop-color="#78223e"/><stop offset="1" stop-color="#110f17"/></radialGradient>
+  <linearGradient id="line"><stop stop-color="#ff748c"/><stop offset=".36" stop-color="#ff748c" stop-opacity="0"/><stop offset=".64" stop-color="#ff748c" stop-opacity="0"/><stop offset="1" stop-color="#ffa27d"/></linearGradient>
+</defs>
+<rect width="1200" height="320" rx="28" fill="url(#halo)"/>
+<g fill="none" stroke="url(#line)" opacity=".7"><path d="M-10 80 Q140 320 285 165 T590 180 T870 98 T1220 60"/>
+<path d="M-10 88 Q140 312 285 167 T590 181 T870 103 T1220 68"/>
+<path d="M-10 96 Q140 304 285 169 T590 182 T870 108 T1220 76"/>
+<path d="M-10 104 Q140 296 285 171 T590 183 T870 113 T1220 84"/>
+<path d="M-10 112 Q140 288 285 173 T590 184 T870 118 T1220 92"/>
+<path d="M-10 120 Q140 280 285 175 T590 185 T870 123 T1220 100"/>
+<path d="M-10 128 Q140 272 285 177 T590 186 T870 128 T1220 108"/>
+<path d="M-10 136 Q140 264 285 179 T590 187 T870 133 T1220 116"/>
+<path d="M-10 144 Q140 256 285 181 T590 188 T870 138 T1220 124"/>
+<path d="M-10 152 Q140 248 285 183 T590 189 T870 143 T1220 132"/>
+<path d="M-10 160 Q140 240 285 185 T590 190 T870 148 T1220 140"/>
+<path d="M-10 168 Q140 232 285 187 T590 191 T870 153 T1220 148"/>
+<path d="M-10 176 Q140 224 285 189 T590 192 T870 158 T1220 156"/>
+<path d="M-10 184 Q140 216 285 191 T590 193 T870 163 T1220 164"/>
+<path d="M-10 192 Q140 208 285 193 T590 194 T870 168 T1220 172"/>
+<path d="M-10 200 Q140 200 285 195 T590 195 T870 173 T1220 180"/>
+<path d="M-10 208 Q140 192 285 197 T590 196 T870 178 T1220 188"/>
+<path d="M-10 216 Q140 184 285 199 T590 197 T870 183 T1220 196"/>
+<path d="M-10 224 Q140 176 285 201 T590 198 T870 188 T1220 204"/>
+<path d="M-10 232 Q140 168 285 203 T590 199 T870 193 T1220 212"/>
+<path d="M-10 240 Q140 160 285 205 T590 200 T870 198 T1220 220"/>
+<path d="M-10 248 Q140 152 285 207 T590 201 T870 203 T1220 228"/>
+<path d="M-10 256 Q140 144 285 209 T590 202 T870 208 T1220 236"/>
+<path d="M-10 264 Q140 136 285 211 T590 203 T870 213 T1220 244"/>
+<path d="M-10 272 Q140 128 285 213 T590 204 T870 218 T1220 252"/></g>
+<g transform="translate(416 72) scale(1.65)">  <defs><linearGradient id="rose" x2="1" y2="1"><stop stop-color="#ff758d"/><stop offset=".5" stop-color="#ef3560"/><stop offset="1" stop-color="#c4114f"/></linearGradient></defs>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#rose)"/>
+  <g stroke="white" stroke-width="4.5" fill="none"><circle cx="32" cy="32" r="17.25"/><circle cx="32" cy="32" r="6.25"/></g></g>
+<text x="545" y="166" font-family="Georgia,serif" font-size="121" letter-spacing="-5" fill="#fff8f5">Bliss</text>
+<text x="600" y="241" text-anchor="middle" fill="#ff9cae" font-family="Georgia,serif" font-style="italic" font-size="37">Your music, in full color.</text>
+</svg>

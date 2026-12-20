@@ -54,24 +54,21 @@ fun Home() {
     }
     // Freeze the grid while browsing so starting a track never moves the next target.
     val dial = remember(shelf, lib.user) { shelf?.dial(lib.recent).orEmpty() }
+    val history = remember(shelf, lib.recent) { shelf?.history(lib.recent).orEmpty() }
+    val scroll = rememberLazyListState()
     val pool = shelf?.pool.orEmpty()
     val mixes = shelf?.mixes.orEmpty()
     val albums = shelf?.albums.orEmpty()
     val artists = shelf?.artists.orEmpty()
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(360.dp).background(Brush.verticalGradient(listOf(m.theme.header, Ink))))
-        LazyColumn(Modifier.statusBarsPadding(), contentPadding = bottomSpace()) {
+        Box(Modifier.fillMaxWidth().height(360.dp).background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, Ink))))
+        LazyColumn(Modifier.statusBarsPadding().topFade(scroll), state = scroll, contentPadding = bottomSpace()) {
             item {
                 Row(Modifier.padding(start = 18.dp, top = 15.dp, end = 13.dp, bottom = 18.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(R.drawable.disc), null, Modifier.size(33.dp))
                     Label(stringResource(R.string.app_name), 28, modifier = Modifier.weight(1f).padding(start = 9.dp), bold = true)
                     Action(Glyph.Settings, "Settings") { n.navigate("Settings") }
-                    Action(Glyph.History, "Recently played", 25) { n.open("Recently played") }
-                    Spacer(Modifier.width(6.dp))
-                    if (lib.user.isBlank()) Action(Glyph.Person, "Account", 23, bg = Glass, width = 38) { m.profile = true }
-                    else Label(lib.user.take(1).uppercase(), 17, Ink, Modifier.clip(CircleShape).background(Accent)
-                        .clickable { m.profile = true }.padding(horizontal = 13.dp, vertical = 8.dp), true)
                 }
                 Chips(listOf("All") + roots.map { it.name }, filter) { filter = it }
                 if (lib.connectionError) Label("Using saved library  ·  Retry", 14, Accent,
@@ -99,8 +96,9 @@ fun Home() {
                 Shelf(artists, true)
             }
             if (pool.isNotEmpty()) {
-                item { Section("Recently added") { n.open("Recently added") } }
-                songRows(m, pool.take(8))
+                item { Section("Recently played") { n.open("Recently played", folder?.id ?: "_") } }
+                if (history.isEmpty()) item { Empty("Songs you play will appear here.") }
+                else songRows(m, history.take(8))
             }
         }
     }
@@ -195,12 +193,12 @@ fun LibraryPage() {
     val n = nav
     val lib = m.lib
     val c = lib.catalog
-    LazyColumn(Modifier.statusBarsPadding(), contentPadding = bottomSpace()) {
+    val scroll = rememberLazyListState()
+    LazyColumn(Modifier.statusBarsPadding().topFade(scroll), state = scroll, contentPadding = bottomSpace()) {
         item {
             Header("Library") {
                 if (lib.loading) CircularProgressIndicator(Modifier.padding(10.dp).size(23.dp))
                 else Action(Glyph.Refresh, "Refresh library") { lib.refresh() }
-                Action(Glyph.AccountCircle, "Account", 29) { m.profile = true }
             }
             listOf(Triple("Favorites", Glyph.Star, lib.favorites.size), Triple("Downloads", Glyph.DownloadForOffline, lib.saved.size),
                 Triple("Folders", Glyph.Folder, c.folders.size - 1), Triple("Songs", Glyph.MusicNote, c.tracks.size),
@@ -260,8 +258,10 @@ fun Browse(type: String, key: String) {
         when (type) {
             "Favorites" -> c.songs(lib.favorites).reversed()
             "Downloads" -> c.songs(lib.saved)
-            "Recently played" -> c.songs(lib.recent)
-            "Recently added" -> c.latest
+            "Recently played" -> if (key == "_") c.songs(lib.recent) else {
+                val inFolder = c.under(key).mapTo(hashSetOf()) { it.id }
+                c.songs(lib.recent.filter { it in inFolder })
+            }
             "Album" -> c.albums[key].orEmpty()
             "Artist" -> c.artists[key].orEmpty()
             "Playlist" -> c.songs(playlist?.ids.orEmpty())
@@ -287,7 +287,8 @@ fun Browse(type: String, key: String) {
     }
     Column(Modifier.statusBarsPadding()) {
         Header(if (detail) type else title, true)
-        LazyColumn(contentPadding = bottomSpace()) {
+        val scroll = rememberLazyListState()
+        LazyColumn(Modifier.topFade(scroll), state = scroll, contentPadding = bottomSpace()) {
             if (type in listOf("Albums", "Artists")) {
                 val artists = type == "Artists"
                 val groups = if (artists) c.artists else c.albums
@@ -368,7 +369,7 @@ fun Search() {
             placeholder = { Text("Songs, artists, albums") }, leadingIcon = { Icon(Glyph.Search, null) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { manager.clearFocus() }),
             trailingIcon = { if (query.isNotEmpty()) Action(Glyph.Cancel, "Clear") { query = "" } })
-        LazyColumn(state = state, contentPadding = bottomSpace()) {
+        LazyColumn(Modifier.topFade(state), state = state, contentPadding = bottomSpace()) {
             if (query.isNotBlank() && results.isNotEmpty()) {
                 val albums = results.filter { it.album.contains(query, true) }.distinctBy { it.albumKey }.take(10)
                 val artists = results.filter { it.artists.firstOrNull()?.contains(query, true) == true }.distinctBy { it.artists.first() }.take(10)

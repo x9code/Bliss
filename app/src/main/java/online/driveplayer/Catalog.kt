@@ -88,6 +88,9 @@ class HomeShelf(val pool: List<Song>, private val candidates: List<Song>, val mi
                 val albums: List<Song>, val artists: List<Song>) {
     private val byId = pool.associateBy { it.id }
 
+    fun history(recent: List<String>): List<Song> =
+        recent.asSequence().distinct().mapNotNull(byId::get).toList()
+
     fun dial(recent: List<String>): List<Song> =
         (recent.asSequence().mapNotNull(byId::get) + candidates)
             .distinctBy { it.id }.take(DIAL_CAPACITY).toList()

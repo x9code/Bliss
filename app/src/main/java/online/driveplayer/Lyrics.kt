@@ -12,9 +12,12 @@ import online.driveplayer.lyrics.*
 import kotlinx.coroutines.delay
 
 // BitChord Android's default (non-legacy) weight map and tracking.
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private val display = FontFamily(
-    Font(R.font.sf_pro_display_bold, FontWeight.W800),
-    Font(R.font.sf_pro_display_medium, FontWeight.W600)
+    listOf(FontWeight.W600, FontWeight.W700, FontWeight.W800).map { weight ->
+        Font(R.font.inter, weight,
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+    }
 )
 private val lyricTypography = Typography(
     headlineLarge = TextStyle(fontFamily = display, fontWeight = FontWeight.W800, fontSize = 30.sp, letterSpacing = (-.4).sp),

@@ -14,11 +14,9 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import coil3.compose.AsyncImage
 import androidx.navigation.NavHostController
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.launch
@@ -40,12 +38,10 @@ import kotlin.math.abs
 fun MiniPlayer(song: Song) {
     val motion = LocalMotion.current
     val m = vm
-    Box(Modifier.fillMaxWidth().height(65.dp).clip(RoundedCornerShape(21.dp)).background(Card)
+    Box(Modifier.fillMaxWidth().height(56.dp)
         .playerSwipe(m, motion, true).clickable { m.expanded = true }) {
-        AsyncImage(song.cover, null, Modifier.matchParentSize().backdropBlur(25.dp).alpha(.42f), contentScale = ContentScale.Crop)
-        Box(Modifier.matchParentSize().background(Color.Black.copy(.28f)))
-        Row(Modifier.fillMaxSize().padding(start = 9.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.size(47.dp).onGloballyPositioned { motion.miniArt = it.boundsInRoot() })
+        Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.size(40.dp).onGloballyPositioned { motion.miniArt = it.boundsInRoot() })
             Column(Modifier.padding(start = 11.dp, end = 6.dp).weight(1f)) {
                 Label(song.title, 15, bold = true)
                 Label(if (m.failed) "Playback failed · Retry" else song.artist, 13, if (m.failed) Accent else White.copy(.73f))
@@ -53,10 +49,11 @@ fun MiniPlayer(song: Song) {
             PlayButton(false)
             Action(Glyph.FastForward, "Next", 31) { m.next() }
         }
-        Canvas(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp)) {
+        val progressColor = Accent
+        Canvas(Modifier.align(Alignment.BottomStart).padding(horizontal = 26.dp).fillMaxWidth().height(2.dp)) {
             if (m.duration > 0) {
                 val progress = (m.position.toFloat() / m.duration).coerceIn(0f, 1f)
-                drawRect(White.copy(.8f), size = size.copy(width = size.width * progress))
+                drawRect(progressColor, size = size.copy(width = size.width * progress))
             }
         }
     }
@@ -80,6 +77,12 @@ internal fun NowPlaying(track: Song, motion: PlayerMotion) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 660.dp
         val landscape = maxWidth > maxHeight
+        // BitChord centers the transport in a 58 dp gap without a volume
+        // slider, then lifts it by half the 9 dp scrubber label offset.
+        val spread = ((maxHeight - 660.dp) / 140.dp).coerceIn(0f, 1f)
+        val gap = if (compact) 0.dp else 14.dp + 15.dp * spread
+        val lift = 4.5.dp * spread
+        val bottomGap = if (compact) 0.dp else 12.dp + 6.dp * spread
         val drag = Modifier.playerSwipe(m, motion, false)
         Box(Modifier.fillMaxSize()
             .then(if (m.panel == 0) drag else Modifier)
@@ -90,8 +93,8 @@ internal fun NowPlaying(track: Song, motion: PlayerMotion) {
         if (m.panel == 0) {
             Box(Modifier.matchParentSize().graphicsLayer {
                 alpha = ((motion.fraction - .68f) / .32f).coerceIn(0f, 1f)
-            }.background(Brush.verticalGradient(0f to Color.Black.copy(.52f),
-                .18f to Color.Transparent, .36f to Color.Transparent, .62f to Color.Black.copy(.32f), 1f to Color.Black.copy(.57f))))
+            }.background(Brush.verticalGradient(.32f to Color.Transparent,
+                .57f to Color.Black.copy(.32f), 1f to Color.Black.copy(.57f))))
         }
         Column(Modifier.fillMaxSize().onGloballyPositioned { motion.panelHost = it }
             .systemBarsPadding().padding(horizontal = if (m.panel == 1) 30.dp else if (landscape) 14.dp else 22.dp)) {
@@ -161,13 +164,13 @@ internal fun NowPlaying(track: Song, motion: PlayerMotion) {
                     }
                 }
                 Scrubber()
-                Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 0.dp else 14.dp),
+                Row(Modifier.fillMaxWidth().padding(top = gap - lift, bottom = gap + lift),
                     horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     Action(Glyph.FastRewind, "Previous", 54, width = 64) { m.previous() }
                     PlayButton(true)
                     Action(Glyph.FastForward, "Next", 54, width = 64) { m.next() }
                 }
-                Row(Modifier.fillMaxWidth().padding(bottom = if (compact) 0.dp else 12.dp),
+                Row(Modifier.fillMaxWidth().padding(bottom = bottomGap),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Action(Glyph.Lyrics, "Lyrics", 25, bg = if (m.panel == 1) Glass else Color.Transparent) { m.panel = if (m.panel == 1) 0 else 1 }
                     Action(Glyph.Shuffle, "Shuffle", tint = if (m.shuffled) Accent else White) { m.shuffle() }
@@ -223,7 +226,7 @@ fun Queue() {
     val m = vm
     val state = rememberLazyListState()
     LaunchedEffect(m.index) { state.scrollToItem(m.index.coerceAtLeast(0)) }
-    LazyColumn(state = state) {
+    LazyColumn(Modifier.topFade(state), state = state) {
         itemsIndexed(m.queue) { i, song ->
             SongRow(song, end = {
                 if (i != m.index) Action(Glyph.RemoveCircleOutline, "Remove from queue", tint = Muted) { m.remove(i) }

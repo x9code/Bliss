@@ -1,5 +1,6 @@
 package online.driveplayer
 
+import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -31,6 +32,23 @@ class HomeTest {
         val tracks = songs(80)
         val history = tracks.reversed().map { it.id }
         assertEquals(history.take(36), Catalog(tracks).home.dial(history).map { it.id })
+    }
+
+    @Test fun historyUsesOnlyPlayedTracksInTheActiveFolder() {
+        val tracks = songs(15)
+        val shelf = Catalog(tracks).homeShelf(tracks.take(10))
+        assertEquals(listOf("7", "2", "5"), shelf.history(listOf("7", "12", "2", "missing", "5", "2")).map { it.id })
+        assertTrue(shelf.history(emptyList()).isEmpty())
+    }
+
+    @Test fun coverThemesKeepContrastAndReflectDifferentArtwork() {
+        for (hue in 0..359 step 15) {
+            val colors = coverColors(hue.toFloat(), 1f)
+            assertTrue(colors.accent.luminance() >= .32f)
+            assertTrue(colors.header.luminance() < .12f)
+        }
+        assertNotEquals(coverColors(15f, .8f), coverColors(220f, .8f))
+        assertEquals(coverColors(15f, 0f), coverColors(220f, 0f))
     }
 
     @Test fun preservesExactSupportedRateAndHidesUnsupportedOptions() {

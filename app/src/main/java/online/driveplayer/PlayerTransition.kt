@@ -190,7 +190,7 @@ private fun PlayerCover(track: Song, panel: Int, motion: PlayerMotion, modifier:
         layout(w, h) { item.place(frame.left.roundToInt(), frame.top.roundToInt()) }
     }.graphicsLayer {
         val p = motion.fraction
-        val corner = if (panel == 0) 12f * (1f - p) else 12f - 2f * p
+        val corner = if (panel == 0) 8f * (1f - p) else 8f + 2f * p
         shape = RoundedCornerShape(corner.dp)
         clip = true
         compositingStrategy = CompositingStrategy.Offscreen
